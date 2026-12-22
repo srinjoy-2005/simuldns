@@ -20,7 +20,7 @@ import (
 	"time"
 )
 
-//go:embed web/*
+//go:embed web/* demo/*.json
 var assets embed.FS
 
 type controller struct {
@@ -28,6 +28,7 @@ type controller struct {
 	quit   context.CancelFunc
 	binary string
 	host   string
+	demo   topology
 	mu     sync.Mutex
 	active *run
 	last   *run
@@ -52,11 +53,15 @@ func main() {
 	defer stopSignals()
 	ctx, quit := context.WithCancel(signalCtx)
 	defer quit()
+	demo, err := loadDemo()
+	if err != nil {
+		log.Fatal(err)
+	}
 	ln, err := net.Listen("tcp4", *bind)
 	if err != nil {
 		log.Fatal(err)
 	}
-	c := &controller{ctx: ctx, quit: quit, binary: path, host: ln.Addr().String()}
+	c := &controller{ctx: ctx, quit: quit, binary: path, host: ln.Addr().String(), demo: demo}
 	server := &http.Server{Handler: c.routes(), ReadHeaderTimeout: 5 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(ln) }()
@@ -98,6 +103,11 @@ func (c *controller) routes() http.Handler {
 	})
 	mux.HandleFunc("POST /api/query", c.query)
 	mux.HandleFunc("GET /api/events", c.stream)
+	mux.HandleFunc("GET /api/demo", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(c.demo)
+	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != c.host {
 			http.Error(w, "Use the lab's loopback URL", http.StatusForbidden)
@@ -189,12 +199,16 @@ func (c *controller) stream(w http.ResponseWriter, req *http.Request) {
 			seen, revision = last, 0
 		}
 		batch := struct {
-			Running bool `json:"running"`
-			Reset   bool `json:"reset"`
-			Events  any  `json:"events"`
+			Running bool   `json:"running"`
+			Reset   bool   `json:"reset"`
+			Events  any    `json:"events"`
+			DraftID string `json:"draftId"`
 		}{Running: active, Reset: reset}
 		var changed bool
 		if seen != nil {
+			if active {
+				batch.DraftID = seen.draftID
+			}
 			events, next, lost := seen.events.since(revision)
 			changed = revision != next
 			revision = next

@@ -1,0 +1,15 @@
+{
+  "ntp.net.ops.simul.test": {
+    "A": "10.20.20.10",
+    "AAAA": "fd42:10:20:20::10"
+  },
+  "10.20.20.10.in-addr.arpa": {
+    "PTR": "ntp.net.ops.simul.test."
+  },
+  "dhcp.net.ops.simul.test": {
+    "A": "10.20.20.11"
+  },
+  "11.20.20.10.in-addr.arpa": {
+    "PTR": "dhcp.net.ops.simul.test."
+  }
+}

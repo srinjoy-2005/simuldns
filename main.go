@@ -1,6 +1,7 @@
 package main
 
 import (
+	"dns/internal/routing"
 	"dns/internal/telemetry"
 	"encoding/json"
 	"flag"
@@ -20,12 +21,28 @@ type addressRecords struct {
 }
 
 func main() {
-	isMain := flag.Bool("main", false, "enable the client-facing cache; upstream must be loopback")
+	isMain := flag.Bool("main", false, "enable the response cache")
 	port := flag.Int("port", 5353, "UDP port on 127.0.0.1")
 	path := flag.String("records", "records.json", "records JSON file")
 	upstream := flag.String("upstream", "", "upstream IP:port (default: next loopback port)")
 	delay := flag.Duration("delay", time.Second, "delay before each upstream query")
 	timeout := flag.Duration("timeout", 10*time.Second, "upstream response timeout, excluding artificial delay")
+	routes := make(map[string]string)
+	flag.Func("route", "DNS suffix=upstream IP:port (repeatable)", func(spec string) error {
+		suffix, target, found := strings.Cut(spec, "=")
+		if !found || target == "" {
+			return fmt.Errorf("expected suffix=IP:port")
+		}
+		suffix, err := routing.NormalizeSuffix(suffix)
+		if err != nil {
+			return err
+		}
+		if _, exists := routes[suffix]; exists {
+			return fmt.Errorf("duplicate route for %s", suffix)
+		}
+		routes[suffix] = target
+		return nil
+	})
 	traceNode := flag.String("trace-node", "", "emit JSON lab events on stdout for this node ID")
 	flag.Parse()
 	if *port < 1 || *port > 65535 || *delay < 0 || *timeout <= 0 {
@@ -39,23 +56,24 @@ func main() {
 	}
 	resolved := ""
 	if *upstream != "none" {
-		upstreamAddr, err := net.ResolveUDPAddr("udp", *upstream)
-		if err != nil || upstreamAddr.IP == nil || upstreamAddr.Port < 1 || upstreamAddr.Port > 65535 {
-			log.Fatal("upstream must be a valid IP:port or none")
+		var err error
+		resolved, err = resolveUpstream(*upstream, *port)
+		if err != nil {
+			log.Fatal(err)
 		}
-		if *isMain && !upstreamAddr.IP.IsLoopback() {
-			log.Fatal("-main requires a loopback upstream; it cannot query public resolvers directly")
+	}
+	for suffix, target := range routes {
+		endpoint, err := resolveUpstream(target, *port)
+		if err != nil {
+			log.Fatalf("route %s: %v", suffix, err)
 		}
-		if upstreamAddr.IP.IsLoopback() && upstreamAddr.Port == *port {
-			log.Fatal("upstream cannot be this server")
-		}
-		resolved = upstreamAddr.String()
+		routes[suffix] = endpoint
 	}
 	loaded, err := loadRecords(*path)
 	if err != nil {
 		log.Fatal(err)
 	}
-	server := &Server{records: loaded, upstream: resolved, delay: *delay, timeout: *timeout}
+	server := &Server{records: loaded, upstream: resolved, routes: routes, delay: *delay, timeout: *timeout}
 	if *isMain {
 		server.cache = make(map[string]cacheEntry)
 	}
@@ -80,6 +98,17 @@ func main() {
 	if err := server.serve(conn); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func resolveUpstream(target string, port int) (string, error) {
+	addr, err := net.ResolveUDPAddr("udp", target)
+	if err != nil || addr.IP == nil || addr.IP.IsUnspecified() || addr.Port < 1 || addr.Port > 65535 {
+		return "", fmt.Errorf("invalid upstream IP:port %q", target)
+	}
+	if addr.IP.IsLoopback() && addr.Port == port {
+		return "", fmt.Errorf("upstream cannot be this server")
+	}
+	return addr.String(), nil
 }
 
 // loadRecords reads each domain's A, AAAA, and PTR records once at startup.

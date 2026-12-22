@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/rand"
+	"dns/internal/routing"
 	"dns/internal/telemetry"
 	"encoding/binary"
 	"errors"
@@ -16,6 +17,7 @@ import (
 type Server struct {
 	records  map[string]addressRecords
 	upstream string
+	routes   map[string]string
 	delay    time.Duration
 	timeout  time.Duration
 	cache    map[string]cacheEntry // nil for servers started without -main
@@ -92,7 +94,7 @@ func (s *Server) answerQuery(packet []byte, trace func(telemetry.Event)) ([]byte
 	trace(telemetry.Event{Kind: "records", Name: q.Name, Type: q.Type, Status: lookup})
 	if exists {
 		log.Printf("local answer: %s type=%d", q.Name, q.Type)
-		return localAnswer(request, s.records, s.upstream != "")
+		return localAnswer(request, s.records, s.canForward())
 	}
 	key, cacheable := queryCacheKey(request)
 	if s.cache != nil && cacheable {
@@ -103,11 +105,17 @@ func (s *Server) answerQuery(packet []byte, trace func(telemetry.Event)) ([]byte
 		}
 		trace(telemetry.Event{Kind: "cache", Status: "miss"})
 	}
-	if !request.Header.Flags.RD || s.upstream == "" {
+	upstream, suffix := routing.Select(q.Name, s.routes, s.upstream)
+	if !request.Header.Flags.RD || upstream == "" {
 		return s.errorResponse(request, 5) // REFUSED
 	}
-	log.Printf("forward: %s type=%d upstream=%s delay=%s", q.Name, q.Type, s.upstream, s.delay)
-	response, err := forwardQuery(packet, request, s.upstream, s.delay, s.timeout, trace)
+	route := suffix
+	if route == "" {
+		route = "default"
+	}
+	trace(telemetry.Event{Kind: "route", Detail: route, Status: upstream})
+	log.Printf("forward: %s type=%d upstream=%s delay=%s route=%s", q.Name, q.Type, upstream, s.delay, route)
+	response, err := forwardQuery(packet, request, upstream, s.delay, s.timeout, trace)
 	if err != nil {
 		log.Printf("upstream failed: %v", err)
 		return s.errorResponse(request, 2) // SERVFAIL; never bypass this upstream.
@@ -120,10 +128,14 @@ func (s *Server) answerQuery(packet []byte, trace func(telemetry.Event)) ([]byte
 	return response, nil
 }
 
+func (s *Server) canForward() bool {
+	return s.upstream != "" || len(s.routes) != 0
+}
+
 func (s *Server) errorResponse(request *Message, code uint8) ([]byte, error) {
 	return (&Message{
 		Header: Header{ID: request.Header.ID, Flags: Flags{
-			QR: true, RD: request.Header.Flags.RD, RA: s.upstream != "", RCode: code,
+			QR: true, RD: request.Header.Flags.RD, RA: s.canForward(), RCode: code,
 		}},
 		Questions: request.Questions,
 	}).Marshal()
@@ -142,6 +154,12 @@ func setForwardedHeader(packet []byte, request *Message) {
 
 func forwardQuery(packet []byte, request *Message, upstream string, delay, timeout time.Duration, trace func(telemetry.Event)) (reply []byte, resultErr error) {
 	trace(telemetry.Event{Kind: "forward", Span: "upstream", Detail: upstream})
+	// Deliberately block this process before sending each upstream query.
+	if delay > 0 {
+		trace(telemetry.Event{Kind: "delay", Span: "delay"})
+		time.Sleep(delay)
+		trace(telemetry.Event{Kind: "finish", Span: "delay", Status: "elapsed"})
+	}
 	defer func() {
 		event := telemetry.Event{Kind: "finish", Span: "upstream", Status: "reply"}
 		if resultErr != nil {
@@ -157,8 +175,6 @@ func forwardQuery(packet []byte, request *Message, upstream string, delay, timeo
 		}
 		trace(event)
 	}()
-	// Deliberately block this process before sending each upstream query.
-	time.Sleep(delay)
 	conn, err := net.DialTimeout("udp", upstream, timeout)
 	if err != nil {
 		return nil, err

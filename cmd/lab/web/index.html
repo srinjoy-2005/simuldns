@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>DNS Lab</title>
+  <title>SimulDNS Console</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <h1>DNS Lab</h1>
+    <h1>SimulDNS Console</h1>
     <span id="status" role="status">Connecting…</span>
     <div class="actions">
       <button id="run" class="primary" disabled>Run</button>
@@ -24,7 +24,7 @@
       <div class="topology">
         <div class="section-bar">
           <h2>Topology</h2>
-          <div class="actions"><button id="add-resolver">Add resolver</button><button id="add-external">Add upstream</button></div>
+          <div class="actions"><button id="arrange" disabled>Arrange</button><button id="add-resolver" disabled>Add resolver</button><button id="add-external" disabled>Add upstream</button></div>
         </div>
         <div class="canvas">
           <svg id="graph" viewBox="0 0 900 390" aria-label="DNS topology. Drag nodes to arrange them, or drag from an output port to connect an upstream.">
@@ -32,6 +32,7 @@
             <g id="edges"></g><g id="nodes"></g>
           </svg>
         </div>
+        <p class="canvas-note subtle">Drag a port to connect. Set domain routes in the node inspector.</p>
       </div>
       <aside id="properties" aria-label="Selected node properties"></aside>
     </section>

@@ -1,0 +1,15 @@
+{
+  "ledger.finance.biz.simul.test": {
+    "A": "10.30.10.10",
+    "AAAA": "fd42:10:30:10::10"
+  },
+  "10.10.30.10.in-addr.arpa": {
+    "PTR": "ledger.finance.biz.simul.test."
+  },
+  "reports.finance.biz.simul.test": {
+    "A": "10.30.10.11"
+  },
+  "11.10.30.10.in-addr.arpa": {
+    "PTR": "reports.finance.biz.simul.test."
+  }
+}

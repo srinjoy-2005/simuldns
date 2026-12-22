@@ -1,0 +1,15 @@
+{
+  "inventory.ops.simul.test": {
+    "A": "10.20.0.10",
+    "AAAA": "fd42:10:20::10"
+  },
+  "10.0.20.10.in-addr.arpa": {
+    "PTR": "inventory.ops.simul.test."
+  },
+  "bastion.ops.simul.test": {
+    "A": "10.20.0.11"
+  },
+  "11.0.20.10.in-addr.arpa": {
+    "PTR": "bastion.ops.simul.test."
+  }
+}

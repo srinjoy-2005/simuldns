@@ -1,0 +1,15 @@
+{
+  "intranet.simul.test": {
+    "A": "10.0.1.10",
+    "AAAA": "fd42:10:0:1::10"
+  },
+  "10.1.0.10.in-addr.arpa": {
+    "PTR": "intranet.simul.test."
+  },
+  "sso.simul.test": {
+    "A": "10.0.1.11"
+  },
+  "11.1.0.10.in-addr.arpa": {
+    "PTR": "sso.simul.test."
+  }
+}

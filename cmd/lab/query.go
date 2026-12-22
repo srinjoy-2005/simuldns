@@ -19,6 +19,7 @@ import (
 func (c *controller) query(w http.ResponseWriter, req *http.Request) {
 	var input struct {
 		Name      string `json:"name"`
+		DraftID   string `json:"draftId"`
 		Type      uint16 `json:"type"`
 		TimeoutMS int    `json:"timeoutMs"`
 	}
@@ -58,6 +59,10 @@ func (c *controller) query(w http.ResponseWriter, req *http.Request) {
 	c.mu.Unlock()
 	if r == nil {
 		http.Error(w, "Run the lab first", 409)
+		return
+	}
+	if input.DraftID != "" && input.DraftID != r.draftID {
+		http.Error(w, "Apply the current topology with Remake before querying", http.StatusConflict)
 		return
 	}
 	ctx, cancel := context.WithTimeout(req.Context(), time.Duration(input.TimeoutMS)*time.Millisecond)

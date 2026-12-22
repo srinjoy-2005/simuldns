@@ -1,0 +1,15 @@
+{
+  "grafana.monitoring.ops.simul.test": {
+    "A": "10.20.10.10",
+    "AAAA": "fd42:10:20:10::10"
+  },
+  "10.10.20.10.in-addr.arpa": {
+    "PTR": "grafana.monitoring.ops.simul.test."
+  },
+  "prometheus.monitoring.ops.simul.test": {
+    "A": "10.20.10.11"
+  },
+  "11.10.20.10.in-addr.arpa": {
+    "PTR": "prometheus.monitoring.ops.simul.test."
+  }
+}

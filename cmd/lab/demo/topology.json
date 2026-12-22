@@ -1,0 +1,196 @@
+{
+  "entry": "main",
+  "nodes": [
+    {
+      "id": "main",
+      "label": "Resolver 1",
+      "port": 5353,
+      "upstream": "second",
+      "delayMs": 120,
+      "timeoutMs": 14000,
+      "cache": true,
+      "routes": []
+    },
+    {
+      "id": "second",
+      "label": "Resolver 2",
+      "port": 5354,
+      "upstream": "public",
+      "delayMs": 160,
+      "timeoutMs": 11000,
+      "cache": false,
+      "routes": [
+        {
+          "suffix": "eng.simul.test",
+          "target": "engineering"
+        },
+        {
+          "suffix": "10.10.in-addr.arpa",
+          "target": "engineering"
+        },
+        {
+          "suffix": "ops.simul.test",
+          "target": "operations"
+        },
+        {
+          "suffix": "20.10.in-addr.arpa",
+          "target": "operations"
+        },
+        {
+          "suffix": "biz.simul.test",
+          "target": "business"
+        },
+        {
+          "suffix": "30.10.in-addr.arpa",
+          "target": "business"
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "port": 5364,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 8000,
+      "cache": false,
+      "routes": [
+        {
+          "suffix": "build.eng.simul.test",
+          "target": "build"
+        },
+        {
+          "suffix": "10.10.10.in-addr.arpa",
+          "target": "build"
+        },
+        {
+          "suffix": "dev.eng.simul.test",
+          "target": "dev"
+        },
+        {
+          "suffix": "20.10.10.in-addr.arpa",
+          "target": "dev"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "label": "Build services",
+      "port": 5356,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 5000,
+      "cache": false,
+      "routes": []
+    },
+    {
+      "id": "dev",
+      "label": "Dev services",
+      "port": 5357,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 5000,
+      "cache": false,
+      "routes": []
+    },
+    {
+      "id": "operations",
+      "label": "Operations",
+      "port": 5358,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 8000,
+      "cache": false,
+      "routes": [
+        {
+          "suffix": "monitoring.ops.simul.test",
+          "target": "monitoring"
+        },
+        {
+          "suffix": "10.20.10.in-addr.arpa",
+          "target": "monitoring"
+        },
+        {
+          "suffix": "net.ops.simul.test",
+          "target": "network"
+        },
+        {
+          "suffix": "20.20.10.in-addr.arpa",
+          "target": "network"
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "label": "Monitoring",
+      "port": 5359,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 5000,
+      "cache": false,
+      "routes": []
+    },
+    {
+      "id": "network",
+      "label": "Network",
+      "port": 5360,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 5000,
+      "cache": false,
+      "routes": []
+    },
+    {
+      "id": "business",
+      "label": "Business",
+      "port": 5361,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 8000,
+      "cache": false,
+      "routes": [
+        {
+          "suffix": "finance.biz.simul.test",
+          "target": "finance"
+        },
+        {
+          "suffix": "10.30.10.in-addr.arpa",
+          "target": "finance"
+        },
+        {
+          "suffix": "support.biz.simul.test",
+          "target": "support"
+        },
+        {
+          "suffix": "20.30.10.in-addr.arpa",
+          "target": "support"
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "label": "Finance",
+      "port": 5362,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 5000,
+      "cache": false,
+      "routes": []
+    },
+    {
+      "id": "support",
+      "label": "Support",
+      "port": 5363,
+      "upstream": "public",
+      "delayMs": 200,
+      "timeoutMs": 5000,
+      "cache": false,
+      "routes": []
+    },
+    {
+      "id": "public",
+      "label": "Public DNS",
+      "address": "1.1.1.1:53"
+    }
+  ]
+}

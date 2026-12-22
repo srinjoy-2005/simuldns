@@ -1,0 +1,15 @@
+{
+  "directory.biz.simul.test": {
+    "A": "10.30.0.10",
+    "AAAA": "fd42:10:30::10"
+  },
+  "10.0.30.10.in-addr.arpa": {
+    "PTR": "directory.biz.simul.test."
+  },
+  "wiki.biz.simul.test": {
+    "A": "10.30.0.11"
+  },
+  "11.0.30.10.in-addr.arpa": {
+    "PTR": "wiki.biz.simul.test."
+  }
+}

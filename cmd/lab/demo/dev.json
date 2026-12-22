@@ -1,0 +1,15 @@
+{
+  "api.dev.eng.simul.test": {
+    "A": "10.10.20.10",
+    "AAAA": "fd42:10:10:20::10"
+  },
+  "10.20.10.10.in-addr.arpa": {
+    "PTR": "api.dev.eng.simul.test."
+  },
+  "db.dev.eng.simul.test": {
+    "A": "10.10.20.11"
+  },
+  "11.20.10.10.in-addr.arpa": {
+    "PTR": "db.dev.eng.simul.test."
+  }
+}

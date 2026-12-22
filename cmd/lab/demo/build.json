@@ -1,0 +1,15 @@
+{
+  "ci.build.eng.simul.test": {
+    "A": "10.10.10.10",
+    "AAAA": "fd42:10:10:10::10"
+  },
+  "10.10.10.10.in-addr.arpa": {
+    "PTR": "ci.build.eng.simul.test."
+  },
+  "runner-01.build.eng.simul.test": {
+    "A": "10.10.10.11"
+  },
+  "11.10.10.10.in-addr.arpa": {
+    "PTR": "runner-01.build.eng.simul.test."
+  }
+}

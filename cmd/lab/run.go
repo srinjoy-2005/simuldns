@@ -20,6 +20,7 @@ type run struct {
 	cancel   context.CancelFunc
 	dir      string
 	entry    string
+	draftID  string
 	children []child
 	events   eventLog
 }
@@ -64,12 +65,12 @@ func startRun(ctx context.Context, binary string, t topology, nodes map[string]n
 		return nil, err
 	}
 	runCtx, cancel := context.WithCancel(ctx)
-	r := &run{ctx: runCtx, cancel: cancel, dir: dir, entry: nodes[t.Entry].endpoint()}
+	r := &run{ctx: runCtx, cancel: cancel, dir: dir, entry: nodes[t.Entry].endpoint(), draftID: t.DraftID}
 	for i, n := range t.Nodes {
 		if n.Address != "" {
 			continue
 		}
-		if err := r.startChild(binary, n, nodes[n.Upstream], i); err != nil {
+		if err := r.startChild(binary, n, nodes, i); err != nil {
 			r.stop()
 			return nil, fmt.Errorf("%s: %w", n.Label, err)
 		}
@@ -77,17 +78,20 @@ func startRun(ctx context.Context, binary string, t topology, nodes map[string]n
 	return r, nil
 }
 
-func (r *run) startChild(binary string, n, upstream node, index int) error {
+func (r *run) startChild(binary string, n node, nodes map[string]node, index int) error {
 	path := filepath.Join(r.dir, strconv.Itoa(index)+".json")
 	if err := os.WriteFile(path, n.Records, 0600); err != nil {
 		return err
 	}
 	target := "none"
-	if upstream.ID != "" {
-		target = upstream.endpoint()
+	if n.Upstream != "" {
+		target = nodes[n.Upstream].endpoint()
 	}
 	args := []string{"-port", strconv.Itoa(n.Port), "-records", path, "-upstream", target,
 		"-delay", millis(n.DelayMS), "-timeout", millis(n.TimeoutMS), "-trace-node", n.ID}
+	for _, rule := range n.Routes {
+		args = append(args, "-route", rule.Suffix+"="+nodes[rule.Target].endpoint())
+	}
 	if n.Cache {
 		args = append(args, "-main")
 	}

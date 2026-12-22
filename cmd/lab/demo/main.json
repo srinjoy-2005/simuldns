@@ -1,0 +1,15 @@
+{
+  "gateway.simul.test": {
+    "A": "10.0.0.1",
+    "AAAA": "fd42:10::1"
+  },
+  "1.0.0.10.in-addr.arpa": {
+    "PTR": "gateway.simul.test."
+  },
+  "vpn.simul.test": {
+    "A": "10.0.0.2"
+  },
+  "2.0.0.10.in-addr.arpa": {
+    "PTR": "vpn.simul.test."
+  }
+}

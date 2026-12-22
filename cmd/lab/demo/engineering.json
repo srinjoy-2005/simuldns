@@ -1,0 +1,15 @@
+{
+  "git.eng.simul.test": {
+    "A": "10.10.0.10",
+    "AAAA": "fd42:10:10::10"
+  },
+  "10.0.10.10.in-addr.arpa": {
+    "PTR": "git.eng.simul.test."
+  },
+  "packages.eng.simul.test": {
+    "A": "10.10.0.11"
+  },
+  "11.0.10.10.in-addr.arpa": {
+    "PTR": "packages.eng.simul.test."
+  }
+}
