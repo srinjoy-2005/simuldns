@@ -3,6 +3,16 @@
 Build a tree of DNS resolvers, send a real UDP query, and inspect the
 timing of each hop in the browser. The resolver also runs as a standalone CLI.
 
+## Web UI
+
+Arrange resolver branches and inspect each node's settings in the topology
+editor. Run a query from the Host to see which resolvers handled it and how
+long each hop took.
+
+![SimulDNS topology editor with the starter resolver tree](screenshots/topology.png)
+
+![SimulDNS query trace showing the path through the resolver tree](screenshots/query-trace.png)
+
 ## Requirements
 
 - Go 1.26.5 or newer and a terminal on Linux or macOS.
